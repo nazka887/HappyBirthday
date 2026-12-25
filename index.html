@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Айзере 7 жаста!</title>
+<link href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;font-family:'Balsamiq Sans',system-ui,sans-serif;color:#2b1b5a;background:#8fd8ff;display:flex;justify-content:center;align-items:center;padding:16px;text-align:center;overflow-x:hidden;transition:background .5s}
+main{width:100%;max-width:480px;background:#fff;border:5px solid #2b1b5a;border-radius:36px;padding:24px 20px;box-shadow:0 12px 0 #2b1b5a}
+#bar{height:18px;border:3px solid #2b1b5a;border-radius:20px;overflow:hidden}
+#fill{height:100%;width:0;background:#ff5fa2;transition:width .4s}
+#count{margin-top:8px}
+#pet{width:190px;height:190px;margin:8px auto;cursor:pointer}
+.jump{animation:jump .6s}
+@keyframes jump{40%{transform:translateY(-30px) rotate(8deg)}70%{transform:rotate(-6deg)}}
+h1{font-size:1.6rem;line-height:1.3;min-height:4.2em;display:flex;align-items:center;justify-content:center}
+button{font:700 1.3rem 'Balsamiq Sans',system-ui,sans-serif;color:#2b1b5a;background:#ffd93d;border:4px solid #2b1b5a;border-radius:40px;padding:12px 34px;box-shadow:0 6px 0 #2b1b5a;cursor:pointer;margin-top:14px}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 #2b1b5a}
+.bit{position:fixed;top:-20px;width:11px;height:16px;pointer-events:none;animation:fall 2.5s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){.jump,.bit{animation:none}.bit{display:none}}
+img{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:20px}
+#photo{margin-top:8px}
+[hidden]{display:none!important}
+#cake{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+#cake button{font-size:1.8rem;padding:6px 8px;margin:0;border-radius:14px;background:#fff}
+#cake div{width:100%;font-size:5rem}
+</style>
+</head>
+<body>
+<main>
+<div id="bar"><div id="fill"></div></div>
+<p id="count"></p>
+<div id="pet"></div>
+<img id="photo" src="foto/14.jpg" alt="Отбасылық сурет"><div id="cake" hidden></div>
+<h1 id="q" aria-live="polite">Айзере, туған күніңмен! 🎂 Ойын ойнаймыз ба?</h1>
+<button id="btn">Бастау</button>
+<button id="snd">🎵 Музыка</button>
+</main>
+<script>
+const Q=[
+"Үйде ең дәмді тамақ пісіретін адамды құшақта! 🍲",
+"Сені бәрінен көп күлдіретін адамды құшақта! 😄",
+"Көңілің түскенде сені жұбататын адамның қолынан ұста. 🤝",
+"Сені бәрінен көп еркелететін адамның бетінен сүй. 😘",
+"Саған ең көп тәтті әперетін адамға «рақмет» айт! 🍭",
+"Сенімен ең көп ойнайтын адамның алақанын соқ! ✋",
+"Ең ақылды кеңес беретін адамның қасына барып отыр. 💡",
+"Таңертең сені жиі оятатын адамға жылы күлімде. ☀️",
+"Өскенде кімге ұқсағың келеді? Сол адамды қатты құшақта! 🌟",
+"Сені мектепке апаратын адамды құшақта! 🎒",
+"Ал енді ең жақсы көретін адамыңды құшақта! ❤️"];
+const $=id=>document.getElementById(id);
+// өз кейіпкерлеріміз: қоян, аю, мысық, бақа
+const eyes='<g fill="#2b1b5a"><circle cx="75" cy="105" r="9"/><circle cx="125" cy="105" r="9"/></g><g fill="#fff"><circle cx="78" cy="102" r="3"/><circle cx="128" cy="102" r="3"/></g><g fill="#ff7bac" opacity=".7"><circle cx="58" cy="128" r="10"/><circle cx="142" cy="128" r="10"/></g><path d="M80 128Q100 155 120 128" fill="none" stroke="#2b1b5a" stroke-width="5" stroke-linecap="round"/>';
+const pets=[
+['#ffc4dd','<ellipse cx="72" cy="45" rx="18" ry="42"/><ellipse cx="128" cy="45" rx="18" ry="42"/>'],
+['#d99a62','<circle cx="50" cy="60" r="28"/><circle cx="150" cy="60" r="28"/>'],
+['#ffb347','<path d="M32 100L40 25L95 60ZM168 100L160 25L105 60Z"/>'],
+['#8ee06b','<circle cx="65" cy="65" r="28"/><circle cx="135" cy="65" r="28"/>']];
+const bg=['#8fd8ff','#ffb8d9','#c7f59b','#ffe38a','#d5c2ff'];
+function draw(n){const[c,e]=pets[n%4];
+$('pet').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Мультфильм кейіпкері"><g fill="${c}" stroke="#2b1b5a" stroke-width="5">${e}<circle cx="100" cy="115" r="72"/></g>${eyes}<path d="M100 8L122 48H78Z" fill="#a66bff" stroke="#2b1b5a" stroke-width="4" transform="translate(0 4)"/></svg>`;}
+function jump(){const p=$('pet');p.classList.remove('jump');void p.offsetWidth;p.classList.add('jump')}
+function party(n){for(let k=0;k<n;k++){const b=document.createElement('i');b.className='bit';b.style.cssText=`left:${Math.random()*100}vw;background:${['#ff5fa2','#ffd93d','#4cc9f0','#80ed99','#a66bff'][k%5]};animation-delay:${Math.random()*.8}s`;document.body.append(b);setTimeout(()=>b.remove(),3500)}}
+const F=[18,0,16,1,6,13,4,12,3,7,2];
+let i=-1,ac,timer;
+function note(f,t,d){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+d)}
+function audio(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}
+// Happy Birthday әуені
+function song(){let t=0;[[392,.3],[392,.15],[440,.45],[392,.45],[523,.45],[494,.9],[392,.3],[392,.15],[440,.45],[392,.45],[587,.45],[523,.9],[392,.3],[392,.15],[784,.45],[659,.45],[523,.45],[494,.45],[440,.9],[698,.3],[698,.15],[659,.45],[523,.45],[587,.45],[523,.9]].forEach(([f,d])=>{note(f,t,d);t+=d})}
+$('snd').onclick=()=>{audio();if(timer){clearInterval(timer);timer=null;ac.close();ac=null;$('snd').textContent='🎵 Музыка'}else{song();timer=setInterval(song,14000);$('snd').textContent='🔇 Тоқтату'}};
+$('pet').onclick=()=>{jump();party(12)};
+function show(t,c,label){$('q').textContent=t;$('count').textContent=c;$('btn').textContent=label}
+function photo(n){$('photo').hidden=false;$('photo').src=`foto/${n}.jpg`}
+function cake(){$('photo').hidden=true;const c=$('cake');c.hidden=false;c.innerHTML='<div>🎂</div>';let left=7;
+ for(let k=0;k<7;k++){const s=document.createElement('button');s.textContent='🕯️';s.setAttribute('aria-label','Шырақты сөндіру');s.onclick=()=>{s.textContent='💨';s.disabled=true;audio();note(600+k*80,0,.3);if(!--left){party(200);song();$('btn').hidden=false;show('Тілегің орындалсын, Айзере! ✨','','Әрі қарай ➡️')}};c.append(s)}
+ $('btn').hidden=true;show('Тілек тіле де, 7 шырақты басып сөндір!','','')}
+let g=0,slides;
+$('btn').onclick=()=>{
+ i++;clearInterval(slides);jump();party(25);audio();note(660,0,.2);note(880,.15,.3);
+ const n=Q.length;
+ if(i>n+3)i=-1;
+ $('cake').hidden=true;$('btn').hidden=false;
+ draw(Math.max(i,0));document.body.style.background=bg[Math.max(i,0)%5];
+ $('fill').style.width=Math.min(Math.max(i,0)/n,1)*100+'%';
+ if(i<0){photo(14);show("Айзере, туған күніңмен! 🎂 Сен 7 жастасың! Ойын ойнаймыз ба?",'','Бастау')}
+ else if(i<n){photo(i?F[i-1]:15);show(Q[i],`${i+1} / ${n}`,'Орындадым! ✅')}
+ else if(i==n)cake();
+ else if(i==n+1){photo(17);show('Айзере, сен біздің үйдің күнісің! Әрдайым күліп жүр, денің сау болсын, армандарың орындалсын. Сені қатты жақсы көреміз! ❤️ Ағаң Назар','','Суреттерді көру 📸')}
+ else if(i==n+2){g=0;photo(0);slides=setInterval(()=>photo(++g%19),2500);show('Біздің бақытты сәттеріміз 🥰','','Сыйлығым қайда? 🎁')}
+ else{photo(2);party(200);show('Ал енді Назар ағаңның сөмкесіне қарап көр! 🎁','🎉 Жарайсың! 🎉','Қайтадан ойнау')}
+};
+draw(0);
+</script>
+</body>
+</html>
